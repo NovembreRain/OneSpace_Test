@@ -122,7 +122,7 @@ h2{font:700 clamp(34px,4.4vw,62px)/1 var(--f);letter-spacing:-.04em;margin:14px 
 
 /* base / footer */
 .base{min-height:100svh;display:flex;align-items:flex-end;padding:0 0 28px}
-.foot{width:100%;border-radius:40px;padding:clamp(28px,4vw,56px);background:var(--card);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);box-shadow:var(--shadow)}
+.foot{width:100%;border-radius:40px;padding:clamp(28px,4vw,56px);background:color-mix(in srgb,var(--card-solid) 88%,transparent);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);box-shadow:var(--shadow)}
 .foot .big{font:700 clamp(46px,10vw,168px)/.85 var(--f);letter-spacing:-.06em;margin:0}
 .foot .big span{color:var(--sun)}
 .fgrid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:28px;margin-top:36px;font-size:15px}
@@ -376,12 +376,12 @@ function frame(){
   ptr.x+=(ptr.tx-ptr.x)*.05;ptr.y+=(ptr.ty-ptr.y)*.05;
   progS+=(prog-progS)*(RM?1:.075);
   const k=ease(introT);
-  const camY=THREE.MathUtils.lerp(topY+12,2.6,progS)*k+(topY*.35)*(1-k);
+  const camY=THREE.MathUtils.lerp(topY+12,9,progS)*k+(topY*.35)*(1-k);
   const ang=-.55+progS*1.25+ptr.x*.22+(1-k)*1.4;
-  const rad=THREE.MathUtils.lerp(24,30,Math.sin(progS*Math.PI))+(1-k)*14;
+  const rad=THREE.MathUtils.lerp(24,30,Math.sin(progS*Math.PI))+progS*16+(1-k)*14;
   const cx=TOWER.position.x;
   camera.position.set(cx+Math.sin(ang)*rad,camY-ptr.y*1.6,Math.cos(ang)*rad);
-  const lookY=THREE.MathUtils.lerp(topY+3,6,progS);
+  const lookY=THREE.MathUtils.lerp(topY+3,4,progS);
   camera.lookAt(cx+ptr.x*-1.2,lookY*k+camY*(1-k),0);
   // floor counter
   const fl=Math.round((1-progS)*48);lv.textContent=fl===0?"G":fl;lvbar.style.transform=`scaleY(${progS})`;
