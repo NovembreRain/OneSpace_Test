@@ -1,0 +1,55 @@
+/* Warm pass: softer paper, a friendly serif for headlines, Figtree for reading, round corners everywhere. Loaded after app.css. */
+@font-face { font-family: "Fraunces"; src: url("/fonts2/fraunces.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Figtree"; src: url("/fonts2/figtree.woff2") format("woff2"); font-weight: 300 900; font-display: swap; }
+:root {
+  --paper: light-dark(#f8f1e7, #17130f); --paper-2: light-dark(#f1e6d8, #1f1a15); --sheet: light-dark(#fffaf3, #211c17);
+  --ink: light-dark(#2d241e, #f3eadf); --ink-2: light-dark(#5e5148, #cdbfb1); --mute: light-dark(#8e8076, #9a8d82);
+  --line: light-dark(rgba(60,40,25,.13), rgba(243,234,223,.14)); --line-2: light-dark(rgba(60,40,25,.07), rgba(243,234,223,.07));
+  --accent: #d9603b; --accent-ink: light-dark(#bf4d2a, #ff8a62); --ok: light-dark(#3f7a58, #8fd0aa);
+  --card: light-dark(rgba(255,250,243,.9), rgba(33,28,23,.9));
+  --sk: light-dark(#efe3d4, #2a231d); --sk-2: light-dark(#f7eee2, #322a22);
+  --f: "Figtree", ui-sans-serif, system-ui, sans-serif; --m: "Figtree", ui-sans-serif, system-ui, sans-serif;
+  --serif: "Fraunces", Georgia, serif;
+  --r: 22px; --r-sm: 14px;
+  --soft: 0 1px 2px rgba(90,50,20,.05), 0 10px 30px -12px rgba(120,60,20,.18);
+}
+body { font-size: 16.5px; letter-spacing: -.003em }
+.h1, .h2, .word, .callout b, .c-name, .ncard-n, .h3 { font-family: var(--serif); font-stretch: normal !important; font-variation-settings: "SOFT" 100, "WONK" 0, "opsz" 96 }
+.h1 { font-weight: 560; letter-spacing: -.035em; line-height: 1 }
+.h2 { font-weight: 560; letter-spacing: -.03em }
+.h3 { font-weight: 600; letter-spacing: -.01em }
+.h1 .dot::after, .eyebrow::before { border-radius: 50% }
+.eyebrow { font-family: var(--f); font-weight: 650; letter-spacing: .02em; text-transform: none; font-size: 13.5px; color: var(--accent-ink) }
+.word { font-weight: 650; letter-spacing: -.02em; font-size: 20px }
+.word em { font-family: var(--f); letter-spacing: 0; font-size: 12px }
+.mark { border-radius: 50%; border: 0; background: radial-gradient(circle at 35% 30%, #ffc9a0, var(--accent) 65%, #a8401f); width: 26px; height: 26px }
+.mark i { display: none }
+.mono, .note, .tok, .ribbon, .tblock, .callout small { font-family: var(--f) !important; letter-spacing: 0 !important }
+.ribbon { border-radius: 0; font-weight: 550 }
+
+/* round everything that was square */
+.btn, .tok, .pill, .chip, .seg button, .days button, .slots button, .tabs button, .ctab, .q, .fab, .opt, .badge, .rera-tag, .heart, .pnav, .xb, .links a, .ico, .ico .n, .cta, .go { border-radius: 999px !important }
+.ask { border-radius: 999px; border: 0; box-shadow: var(--soft), 0 0 0 1px var(--line); padding: 8px 8px 8px 24px; background: var(--sheet) }
+.card, .ncard, .mcard, .box, .side, .sheet, .pop, .rera, .tblock, .callout, .hero-pic, .gal, .pics, .plan, .emi, .faq, .facts, .strip, .chart, .minimap, .map, .cell, .cmpbar, .inp, .phone, .light, .drw, .budgets > *, .nodes > *, .steps4 > *, .sk-pic, .empty, .sec .stack, .otp input, .miles, .nearby > * { border-radius: var(--r) !important }
+.inp, .phone, select, .otp input, .tok, .seg, .days, .slots { border-radius: var(--r-sm) }
+.card, .ncard, .side, .box { box-shadow: var(--soft); border-color: transparent !important; background: var(--sheet) }
+.card { overflow: hidden; transition: transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .35s }
+.card:hover { transform: translateY(-4px); box-shadow: 0 2px 4px rgba(90,50,20,.06), 0 22px 44px -16px rgba(120,60,20,.3) }
+.hero-pic { box-shadow: var(--soft); border: 0 }
+.tblock { overflow: hidden; border: 0; box-shadow: var(--soft) }
+.callout { border-radius: 999px !important; padding: 10px 18px }
+.btn { border-width: 1.5px; font-weight: 650 }
+.btn.pri { box-shadow: 0 8px 20px -8px color-mix(in srgb, var(--accent) 80%, transparent) }
+.nav { border-bottom: 0; box-shadow: 0 1px 0 var(--line-2) }
+.links a.on::after { border-radius: 2px; left: 16px; right: 16px }
+.sheet { overflow: hidden }
+.band { border-top: 0 }
+.pin { border-radius: 999px !important }
+.tick { border-radius: 50% !important }
+th, td { font-family: var(--f) }
+
+/* admin entry button */
+.admin-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 14px 0 10px; border-radius: 999px; background: color-mix(in srgb, var(--ink) 8%, transparent); font-weight: 650; font-size: 13.5px }
+.admin-btn i { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 4px color-mix(in srgb, var(--ok) 25%, transparent) }
+.admin-btn b { background: var(--accent); color: #fff; border-radius: 999px; font-size: 11px; padding: 1px 7px; margin-left: 2px }
+.admin-btn:hover { background: color-mix(in srgb, var(--ink) 14%, transparent) }
