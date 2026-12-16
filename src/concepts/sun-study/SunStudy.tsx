@@ -12,6 +12,7 @@ import { lockScroll } from "@/shared/smooth-scroll";
 import type { Readout, SunStudyScene } from "./scene";
 import { SunCursor } from "./SunCursor";
 import { SearchStrip } from "./SearchStrip";
+import { SunMore } from "./SunMore";
 
 const INTRO_KEY = "os-sun-intro";
 const NAV = ["Buy", "Projects", "Commercial", "CIDCO", "Rates", "Guides"];
@@ -325,6 +326,7 @@ export default function SunStudy() {
             </a>
           ))}
         </div>
+        <SunMore />
         <footer className="ss-foot">
           <span>OneSpace Realty · Navi Mumbai</span>
           <span>MahaRERA A51700038627 · Shreeji Plaza, Sector 25, Nerul</span>
