@@ -1,7 +1,7 @@
 import "./hub.css";
 
 const CONCEPTS = [
-  { href: "/sun-study?intro", no: "A", name: "Sun Study", tag: "Home page", line: "An architect's white model of Navi Mumbai. Your cursor is the sun and moves the shadows; hover a node to light it up. Search leads.", meta: "Drafting paper · Archivo + Plex Mono" },
+  { href: "/sun-study", no: "A", name: "Sun Study", tag: "Home page", line: "An architect's white model of Navi Mumbai. Your cursor is the sun and moves the shadows; hover a node to light it up. Search leads.", meta: "Drafting paper · Archivo + Plex Mono" },
   { href: "/lights-on", no: "B", name: "Lights On", tag: "Home page", line: "Navi Mumbai at night, on the approach into the new airport. Every light is a home. The brand leads.", meta: "Night · OneSpace gold" },
   { href: "/tower/index.html", no: "C", name: "The Tower", tag: "Home page", line: "Start at the rooftop and scroll down the tower, floor by floor, to the ground. Light and dark.", meta: "Three.js · Bricolage + Figtree" },
   { href: "/open-house/index.html", no: "D", name: "Open House", tag: "Full demo + Admin", line: "The Sun Study idea made friendlier, with the full booking flow and the Admin panel the sales team would use.", meta: "White · Figtree", extra: { href: "/open-house/index.html#admin", label: "Open Admin" } },

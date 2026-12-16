@@ -39,6 +39,8 @@ export function shouldPlayIntro(key: string) {
   if (!isBrowser) return false;
   if (hasFlag("nointro") || reducedMotion()) return false;
   if (hasFlag("intro")) return true;
+  // Demo: coming from the hub always plays the opening.
+  if (document.referrer && new URL(document.referrer).pathname === "/") return true;
   try { return sessionStorage.getItem(key) !== "1"; } catch { return true; }
 }
 export function markIntroSeen(key: string) {
