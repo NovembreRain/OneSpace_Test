@@ -169,3 +169,45 @@
     linear-gradient(0deg, var(--bg) 0%, color-mix(in srgb, var(--bg) 82%, transparent) 30%, color-mix(in srgb, var(--bg) 40%, transparent) 55%, transparent 70%),
     linear-gradient(180deg, color-mix(in srgb, var(--bg) 80%, transparent) 0%, transparent 18%); }
 }
+
+/* the rest of the home page */
+.lm { position: relative; background: var(--bg); padding: 0 clamp(16px, 3.4vw, 48px) }
+.lm-band { padding: clamp(80px, 10vw, 150px) 0 0; max-width: 1320px; margin: 0 auto }
+.lm-head { margin-bottom: 48px }
+.lm-eye { margin: 0 0 18px; font-size: 12px; letter-spacing: .22em; text-transform: uppercase; color: var(--gold-2); display: flex; align-items: center; gap: 14px }
+.lm-eye::before { content: ""; width: 28px; height: 1px; background: var(--gold) }
+.lm-grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px }
+.lm-proj { display: flex; flex-direction: column; gap: 6px; color: inherit; text-decoration: none }
+.lm-pic { position: relative; aspect-ratio: 4 / 3; border-radius: 22px; overflow: hidden; margin-bottom: 14px; transition: transform .6s cubic-bezier(.2,.8,.2,1) }
+.lm-proj:hover .lm-pic { transform: scale(1.02) }
+.lm-pic svg { width: 100%; height: 100%; display: block }
+.lm-tag { position: absolute; left: 14px; top: 14px; border-radius: 999px; padding: 6px 12px; font-size: 12px; background: rgba(5,5,6,.6); color: #e2cf93; backdrop-filter: blur(8px) }
+.lm-proj b { font-family: var(--f-bodoni); font-weight: 400; font-size: 30px; line-height: 1.1; font-variation-settings: "opsz" 36 }
+.lm-proj span { color: var(--mute); font-size: 15px }
+.lm-proj .lm-price { color: var(--gold-2) }
+.lm-note { margin: 22px 0 0; font-size: 12.5px; color: var(--mute) }
+.lm-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px }
+.lm-stats div { padding-top: 22px; border-top: 1px solid var(--faint) }
+.lm-stats b { display: block; font-family: var(--f-bodoni); font-weight: 400; font-size: clamp(48px, 5vw, 80px); line-height: 1; color: var(--gold-2); font-variation-settings: "opsz" 96 }
+.lm-stats span { display: block; margin-top: 10px; color: var(--mute); font-size: 15px }
+.lm-split { display: grid; grid-template-columns: 1fr 1.2fr; gap: clamp(32px, 6vw, 96px); align-items: start }
+.lm-body { margin: 0 0 24px; font-size: 18px; line-height: 1.65; color: var(--mute) }
+.lm-list { display: grid }
+.lm-row { display: grid; grid-template-columns: 1fr 1.4fr auto; gap: 20px; align-items: baseline; padding: 22px 4px; border-top: 1px solid var(--faint); color: inherit; text-decoration: none; transition: padding .4s cubic-bezier(.2,.8,.2,1), color .3s }
+.lm-row:last-child { border-bottom: 1px solid var(--faint) }
+.lm-row:hover { padding-left: 14px; color: var(--gold-2) }
+.lm-row b { font-family: var(--f-bodoni); font-weight: 400; font-size: 28px; font-variation-settings: "opsz" 36 }
+.lm-row span { color: var(--mute); font-size: 15px }
+.lm-guide { grid-template-columns: 140px 1fr auto }
+.lm-guide b { font-family: var(--f-onest); font-size: 18px; font-weight: 500 }
+.lm-quote { margin: 0; padding: 32px; border-radius: 22px; border: 1px solid var(--faint); display: flex; flex-direction: column; gap: 28px }
+.lm-quote blockquote { margin: 0; font-family: var(--f-bodoni); font-style: italic; font-size: 24px; line-height: 1.35; font-variation-settings: "opsz" 36 }
+.lm-quote figcaption { margin-top: auto; display: grid; gap: 2px; font-size: 14px }
+.lm-quote figcaption span { color: var(--mute) }
+.lm-faq details { border-top: 1px solid var(--faint); padding: 24px 0 }
+.lm-faq details:last-child { border-bottom: 1px solid var(--faint) }
+.lm-faq summary { cursor: pointer; list-style: none; font-size: 19px; display: flex; justify-content: space-between; gap: 20px }
+.lm-faq summary::after { content: "+"; color: var(--gold-2); font-size: 24px; line-height: 1; transition: transform .3s }
+.lm-faq details[open] summary::after { transform: rotate(45deg) }
+.lm-faq p { margin: 12px 0 0; color: var(--mute); line-height: 1.65; max-width: 60ch }
+@media (max-width: 900px) { .lm-grid3, .lm-split { grid-template-columns: 1fr } .lm-stats { grid-template-columns: 1fr 1fr } .lm-row, .lm-guide { grid-template-columns: 1fr } }

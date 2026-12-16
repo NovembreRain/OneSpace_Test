@@ -12,6 +12,7 @@ import { lockScroll } from "@/shared/smooth-scroll";
 import { NODES } from "@/shared/nodes";
 import type { LightsScene } from "./scene";
 import { AskLine } from "./AskLine";
+import { LightsMore } from "./LightsMore";
 
 const INTRO_KEY = "os-lights-intro";
 const ERAS = [
@@ -229,7 +230,7 @@ export default function LightsOn() {
           </section>
 
           <div className="lo-hud" data-in="hud" aria-hidden>
-            <span>Navi Mumbai · {clock || "—"} IST</span>
+            <span>Navi Mumbai · {clock || "-"} IST</span>
             <span className="lo-hud-r">Move across the city · each light is a listing</span>
           </div>
 
@@ -260,6 +261,8 @@ export default function LightsOn() {
           </div>
         </div>
       </div>
+
+      <LightsMore />
 
       <section className="lo-close" aria-labelledby="lo-close-h">
         <h2 id="lo-close-h" className="lo-h2">Tell us the life you want. <em>We&apos;ll find the light.</em></h2>

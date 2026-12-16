@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "OneSpace Realty · Two Directions",
+  title: "OneSpace Realty · Four directions",
   description: "Concept mocks for the new onespacerealty.in, the Navi Mumbai property site. Opening sequence and hero, two directions.",
   robots: { index: false, follow: false },
 };

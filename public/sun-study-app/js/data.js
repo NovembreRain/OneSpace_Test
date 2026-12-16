@@ -126,7 +126,7 @@ OS.PROJECTS = ROWS.map((r, i) => {
     rera: type === "Plot" ? `P52000${String(48000 + i * 37).padStart(5, "0")}` : `P51700${String(61000 + i * 53).padStart(5, "0")}`,
     seed: hash(id), from: Math.min(...units.map((u) => u.price)), to: Math.max(...units.map((u) => u.priceTo)),
     total: towers * floors * (type === "Villa" ? 1 : 4), facing: ["East", "North-East", "West", "North"][Math.floor(rnd() * 4)],
-    parking: type === "Plot" ? "-" : rnd() > 0.4 ? "1 covered" : "1 covered + 1 open",
+    parking: type === "Plot" ? "—" : rnd() > 0.4 ? "1 covered" : "1 covered + 1 open",
     added: 1 + Math.floor(rnd() * 40), views: 120 + Math.floor(rnd() * 900),
     verified: rnd() > 0.15,
   };

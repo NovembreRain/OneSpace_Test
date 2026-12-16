@@ -1,9 +1,9 @@
 .in-admin body { overflow: hidden }
-.ad { position: fixed; inset: 0; z-index: 90; background: var(--paper); overflow: auto; animation: adIn .35s cubic-bezier(.2,.8,.2,1) }
+.ad { position: fixed; inset: 0; z-index: 90; background: #fafaf8; overflow: auto; animation: adIn .35s cubic-bezier(.2,.8,.2,1) }
 @keyframes adIn { from { opacity: 0; transform: translateY(12px) } }
 .ad-shell { display: grid; grid-template-columns: 250px 1fr; min-height: 100% }
 .ad-side { position: sticky; top: 0; height: 100vh; padding: 22px 16px; display: flex; flex-direction: column; gap: 6px; background: var(--paper-2) }
-.ad-logo { display: flex; align-items: center; gap: 10px; font: 600 20px var(--serif); padding: 4px 10px 18px }
+.ad-logo { display: flex; align-items: center; gap: 10px; font: 750 20px var(--serif); padding: 4px 10px 18px }
 .ad-logo small { display: block; font: 600 12px var(--f); color: var(--mute) }
 .ad-side nav { display: grid; gap: 4px }
 .ad-side nav button { display: flex; justify-content: space-between; align-items: center; text-align: left; padding: 11px 14px; border-radius: 14px; font-weight: 600; color: var(--ink-2); transition: background .2s }
@@ -16,7 +16,7 @@
 .ad-av { width: 38px; height: 38px; flex: none; border-radius: 50%; display: grid; place-items: center; font-weight: 700; background: color-mix(in srgb, var(--accent) 18%, var(--sheet)); color: var(--accent-ink) }
 .ad-main { padding: 28px clamp(18px, 3vw, 44px) 40px; max-width: 1240px; width: 100% }
 .ad-head { display: flex; justify-content: space-between; align-items: end; gap: 20px; flex-wrap: wrap; margin-bottom: 22px }
-.ad-head h1 { margin: 2px 0 0; font: 560 clamp(30px, 3vw, 42px)/1.05 var(--serif); letter-spacing: -.03em; font-variation-settings: "SOFT" 100 }
+.ad-head h1 { margin: 2px 0 0; font: 700 clamp(30px, 3vw, 42px)/1.05 var(--serif); letter-spacing: -.03em; font-variation-settings: "SOFT" 100 }
 .ad-search { padding: 12px 20px; border-radius: 999px; background: var(--sheet); box-shadow: var(--soft); color: var(--mute); font-size: 14.5px; min-width: 280px }
 .ad-muted { color: var(--mute); font-size: 14px }
 .ad-alert { display: flex; align-items: center; gap: 16px; padding: 16px 18px; border-radius: 22px; background: color-mix(in srgb, var(--ok) 14%, var(--sheet)); margin-bottom: 18px; box-shadow: var(--soft) }
@@ -27,12 +27,12 @@
 .ad-kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 16px }
 .ad-kpi { padding: 18px 20px; border-radius: 22px; background: var(--sheet); box-shadow: var(--soft); display: grid; gap: 2px }
 .ad-kpi span { color: var(--ink-2); font-size: 14px; font-weight: 550 }
-.ad-kpi b { font: 560 38px/1.1 var(--serif); letter-spacing: -.03em; font-variation-settings: "SOFT" 100 }
+.ad-kpi b { font: 700 38px/1.1 var(--serif); letter-spacing: -.03em; font-variation-settings: "SOFT" 100 }
 .ad-kpi small { color: var(--ok); font-weight: 600; font-size: 13px }
 .ad-two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px }
 .ad-card { padding: 20px 22px; border-radius: 24px; background: var(--sheet); box-shadow: var(--soft) }
 .ad-card-h { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px }
-.ad-card h3 { margin: 0; font: 600 18px var(--serif); letter-spacing: -.01em }
+.ad-card h3 { margin: 0; font: 700 18px var(--serif); letter-spacing: -.01em }
 .ad-link { color: var(--accent-ink); font-weight: 650; font-size: 14px }
 .ad-spark { width: 100%; height: 150px }
 .ad-bar { margin-bottom: 12px }
@@ -72,7 +72,7 @@ button.ad-tr:hover { background: color-mix(in srgb, var(--accent) 6%, transparen
 .ad-drawer { position: fixed; top: 12px; right: 12px; bottom: 12px; width: min(520px, calc(100% - 24px)); z-index: 2; border-radius: 28px; background: var(--sheet); box-shadow: 0 30px 80px -20px rgba(40,20,5,.45); display: flex; flex-direction: column; animation: slide .4s cubic-bezier(.2,.8,.2,1) }
 @keyframes slide { from { transform: translateX(40px); opacity: 0 } }
 .ad-dh { display: flex; justify-content: space-between; padding: 24px 26px 10px }
-.ad-dh h2 { margin: 2px 0 8px; font: 560 32px/1.1 var(--serif); letter-spacing: -.03em }
+.ad-dh h2 { margin: 2px 0 8px; font: 700 32px/1.1 var(--serif); letter-spacing: -.03em }
 .ad-x { width: 40px; height: 40px; border-radius: 50%; font-size: 22px; background: color-mix(in srgb, var(--ink) 7%, transparent) }
 .ad-db { padding: 6px 26px 20px; overflow: auto; flex: 1 }
 .ad-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px }
@@ -80,7 +80,7 @@ button.ad-tr:hover { background: color-mix(in srgb, var(--accent) 6%, transparen
 .ad-grid2 span { display: block; font-size: 12.5px; color: var(--mute); font-weight: 600 }
 .ad-prop { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 12px; padding: 14px 16px; border-radius: 18px; background: color-mix(in srgb, var(--accent) 9%, var(--sheet)) }
 .ad-prop small { display: block; color: var(--ink-2); font-size: 13px }
-.ad-db h4 { margin: 22px 0 8px; font: 600 16px var(--serif) }
+.ad-db h4 { margin: 22px 0 8px; font: 700 16px var(--serif) }
 .ad-tl { margin: 0; padding-left: 18px; display: grid; gap: 8px; color: var(--ink-2); font-size: 14.5px }
 .ad-note { width: 100%; min-height: 80px; border: 0; border-radius: 16px; padding: 12px 14px; background: var(--paper); resize: vertical; font: inherit }
 .ad-df { display: flex; gap: 8px; justify-content: flex-end; padding: 16px 22px; border-top: 1px solid var(--line-2) }

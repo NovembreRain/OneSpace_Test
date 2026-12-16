@@ -1,21 +1,18 @@
-@font-face{font-family:"Fraunces";src:url(/fonts2/fraunces.woff2) format("woff2");font-weight:100 900;font-display:swap}
 @font-face{font-family:"Figtree";src:url(/fonts2/figtree.woff2) format("woff2");font-weight:300 900;font-display:swap}
-.hub{min-height:100svh;padding:clamp(28px,6vw,80px) clamp(18px,5vw,72px);background:#f8f1e7;color:#2d241e;font-family:"Figtree",system-ui,sans-serif}
-.hub-eyebrow{margin:0;font-weight:650;font-size:14px;color:#c4552f}
-.hub-h{margin:12px 0 36px;font:560 clamp(36px,5vw,72px)/1.02 "Fraunces",Georgia,serif;letter-spacing:-.035em;max-width:16ch;font-variation-settings:"SOFT" 100}
-.hub-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
-.hub-card{position:relative;border-radius:32px;overflow:hidden;box-shadow:0 1px 2px rgba(90,50,20,.06),0 18px 44px -18px rgba(120,60,20,.3);transition:transform .4s cubic-bezier(.2,.8,.2,1)}
-.hub-card:hover{transform:translateY(-6px)}
-.hub-main{display:flex;flex-direction:column;gap:10px;min-height:440px;padding:28px;color:inherit;text-decoration:none}
-.hub-a{background:linear-gradient(160deg,#fffaf3,#f3e2cf)}
-.hub-b{background:radial-gradient(120% 80% at 70% 100%,#4a3a1c,#0d0c10 70%);color:#f3e7cf}
-.hub-c{background:linear-gradient(180deg,#e9eef5,#fdf3e7 55%,#f7d2b6)}
-.hub-no{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font:600 20px "Fraunces",serif;background:rgba(255,255,255,.7);color:#2d241e}
-.hub-b .hub-no{background:#c9a45c;color:#0d0c10}
-.hub-tag{margin-top:auto;align-self:flex-start;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:700;background:#d9603b;color:#fff}
-.hub-name{font:560 clamp(34px,3.2vw,48px)/1 "Fraunces",serif;letter-spacing:-.03em;font-variation-settings:"SOFT" 100}
-.hub-line{font-size:16px;line-height:1.5;opacity:.85}
-.hub-meta{font-size:13px;opacity:.6;font-weight:600}
-.hub-extra{position:absolute;top:28px;right:24px;border-radius:999px;padding:8px 14px;font-size:13px;font-weight:650;background:rgba(255,255,255,.75);color:#2d241e;text-decoration:none}
-.hub-foot{margin-top:32px;font-size:13px;color:#8e8076}
-@media (max-width:900px){.hub-grid{grid-template-columns:1fr}.hub-main{min-height:300px}}
+.hub{min-height:100svh;padding:clamp(40px,7vw,104px) clamp(20px,5vw,80px);background:#fff;color:#0f172a;font-family:"Figtree",system-ui,sans-serif}
+.hub-eyebrow{margin:0;font-weight:600;font-size:14px;color:#c8371d}
+.hub-h{margin:14px 0 48px;font-weight:700;font-size:clamp(36px,4.6vw,64px);line-height:1.04;letter-spacing:-.04em;max-width:18ch}
+.hub-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.hub-card{position:relative;border-radius:22px;border:1px solid rgba(15,23,42,.1);background:#fff;transition:border-color .3s,box-shadow .3s,transform .3s}
+.hub-card:hover{border-color:rgba(15,23,42,.25);box-shadow:0 12px 32px -16px rgba(15,23,42,.2);transform:translateY(-3px)}
+.hub-main{display:flex;flex-direction:column;gap:12px;min-height:360px;padding:26px;color:inherit;text-decoration:none}
+.hub-top{display:flex;align-items:center;gap:10px}
+.hub-no{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:17px;background:#f4f4f1}
+.hub-tag{border-radius:999px;padding:5px 12px;font-size:12.5px;font-weight:600;border:1px solid rgba(15,23,42,.12);color:#4a5263}
+.hub-name{font-weight:700;font-size:clamp(28px,2.4vw,36px);letter-spacing:-.035em;line-height:1.05;margin-top:72px}
+.hub-line{font-size:15.5px;line-height:1.55;color:#4a5263}
+.hub-meta{font-size:13px;color:#7d8392;font-weight:500;margin-top:auto;padding-top:16px;padding-right:96px}
+.hub-extra{position:absolute;bottom:22px;right:22px;border-radius:999px;padding:7px 13px;font-size:12.5px;font-weight:650;background:#0f172a;color:#fff;text-decoration:none}
+.hub-foot{margin-top:40px;font-size:13px;color:#7d8392}
+@media (max-width:1100px){.hub-grid{grid-template-columns:1fr 1fr}}
+@media (max-width:640px){.hub-grid{grid-template-columns:1fr}.hub-main{min-height:280px}}
