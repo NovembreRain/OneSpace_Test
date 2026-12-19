@@ -134,58 +134,58 @@ const ATAL = [[18.982, 73.003], [18.99, 72.93]];
 const STN = [["Vashi", 19.063, 72.998], ["Sanpada", 19.062, 73.011], ["Nerul", 19.033, 73.018], ["Seawoods", 19.022, 73.019], ["Belapur", 19.019, 73.039], ["Kharghar", 19.026, 73.059], ["Mansarovar", 19.017, 73.077], ["Khandeshwar", 19.008, 73.095], ["Panvel", 18.991, 73.121], ["Turbhe", 19.076, 73.017], ["Kopar Khairane", 19.103, 73.011], ["Ghansoli", 19.117, 73.003], ["Airoli", 19.158, 72.999]];
 const MSTN = [["Central Park", 19.03, 73.055], ["Kharghar sec 34", 19.04, 73.068], ["Pethpada", 19.047, 73.085], ["Pendhar", 19.06, 73.105]];
 const AIRPORT = [18.992, 73.071];
-let map, markers = {}, layerGroups = {}, popEl, popTimer, hlId = null;
-function initMap() {
-  if (!window.L || map) return;
-  map = L.map("map", { zoomControl: false, attributionControl: true, minZoom: 10, maxZoom: 17, preferCanvas: false }).setView([19.04, 73.05], 12);
-  // Stadia "Alidade Smooth": free on localhost; a live domain needs a free Stadia key. Falls back to OSM tiles.
-  const OSM = () => L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' });
-  let bad = 0; const base = L.tileLayer("https://tiles.stadiamaps.com/tiles/alidade_smooth/{z}/{x}/{y}{r}.png", { maxZoom: 20, attribution: '&copy; <a href="https://stadiamaps.com/">Stadia Maps</a> &copy; <a href="https://openmaptiles.org/">OpenMapTiles</a> &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }).addTo(map);
-  base.on("tileerror", () => { if (++bad === 4) { map.removeLayer(base); OSM().addTo(map); } });
+let map, pinsReady = false, popEl, popTimer, hlId = null, mapType = store.get("os-maptype", "map");
+async function initMap() {
+  if (map) return;
+  const el = $("#map"); if (!el) return;
+  map = await OS.mapkit.create(el, { center: [19.05, 73.035], zoom: 12, minZoom: 10, maxZoom: 19, type: mapType, fullscreen: true });
+  $(".mapcol").dataset.engine = map.engine;
   // context layers
-  layerGroups.rail = L.layerGroup([L.polyline(HARBOUR, { color: "#2b5fae", weight: 4, opacity: .55 }), L.polyline(TRANS, { color: "#2b5fae", weight: 4, opacity: .55, dashArray: "1 0" }), ...STN.map(([n, a, b]) => L.marker([a, b], { icon: L.divIcon({ className: "", html: `<div class="stn" title="${n} station"></div>` }), interactive: false, keyboard: false }))]);
-  layerGroups.metro = L.layerGroup([L.polyline(METRO, { color: "#0f9d76", weight: 5, opacity: .7 }), ...MSTN.map(([n, a, b]) => L.marker([a, b], { icon: L.divIcon({ className: "", html: `<div class="stn metro" title="${n} metro"></div>` }), interactive: false, keyboard: false }))]);
-  layerGroups.air = L.layerGroup([L.polyline(ATAL, { color: "#6b7283", weight: 4, opacity: .55, dashArray: "6 6" }), L.marker(AIRPORT, { icon: L.divIcon({ className: "", html: `<div class="air">✈ NMIA airport</div>` }), interactive: false, keyboard: false })]);
-  layerGroups.nodes = L.layerGroup(OS.NODES.map((n) => L.marker([n.lat + 0.006, n.lon], { icon: L.divIcon({ className: "", html: `<div class="node-lbl">${n.name}</div>` }), interactive: false, keyboard: false })));
-  Object.entries(S.layers).forEach(([k, on]) => on && layerGroups[k]?.addTo(map));
+  map.group("rail", [{ line: HARBOUR, color: "#2b5fae", opacity: .55 }, { line: TRANS, color: "#2b5fae", opacity: .55 }, ...STN.map(([n, a, b]) => ({ at: [a, b], html: `<div class="stn" title="${n} station"></div>` }))]);
+  map.group("metro", [{ line: METRO, color: "#0f9d76", weight: 5, opacity: .7 }, ...MSTN.map(([n, a, b]) => ({ at: [a, b], html: `<div class="stn metro" title="${n} metro"></div>` }))]);
+  map.group("air", [{ line: ATAL, color: "#6b7283", opacity: .6, dash: true }, { at: AIRPORT, html: `<div class="air">✈ NMIA airport</div>` }]);
+  map.group("nodes", OS.NODES.map((n) => ({ at: [n.lat + 0.006, n.lon], html: `<div class="node-lbl">${n.name}</div>` })));
+  Object.entries(S.layers).forEach(([k, on]) => map.toggle(k, on));
   // listing pins
-  LIST.forEach((l) => {
-    const m = L.marker([l.lat, l.lon], { icon: pinIcon(l), riseOnHover: true, keyboard: false });
-    m.on("mouseover", () => showPop(l)); m.on("mouseout", () => hidePopSoon()); m.on("click", () => go(`/home/${l.id}`));
-    markers[l.id] = m;
-  });
-  map.on("zoomend", () => { LIST.forEach((l) => markers[l.id].setIcon(pinIcon(l))); });
-  map.on("moveend", () => { if (S.move) { S.bounds = map.getBounds(); S.page = 1; renderList(); } updateCount(); hidePop(); });
+  LIST.forEach((l) => map.pin(l.id, l.lat, l.lon, pinHTML(l), { enter: () => showPop(l), leave: hidePopSoon, click: () => go(`/home/${l.id}`) }));
+  pinsReady = true;
+  let lastDot = dotMode();
+  map.on("zoomend", () => { const d = dotMode(); if (d !== lastDot) { lastDot = d; LIST.forEach((l) => map.setPin(l.id, pinHTML(l))); } });
+  map.on("moveend", () => { if (S.move) { S.bounds = map.bounds(); S.page = 1; renderList(); } updateCount(); });
   map.on("movestart", hidePop);
   popEl = document.createElement("div"); popEl.className = "mpop"; popEl.hidden = true; $(".mapcol").append(popEl);
   popEl.addEventListener("mouseenter", () => clearTimeout(popTimer)); popEl.addEventListener("mouseleave", hidePopSoon);
-  syncPins(true);
+  syncPins(true); renderEngine();
 }
-function pinIcon(l) {
-  const z = map ? map.getZoom() : 12, cls = `${l.kind === "project" ? "project" : l.kind === "rent" ? "rent" : ""} ${S.seen.has(l.id) && l.kind !== "project" ? "seen" : ""} ${S.saved.has(l.id) ? "saved" : ""} ${hlId === l.id ? "hl" : ""}`;
-  if (z < 13 && l.kind !== "project") return L.divIcon({ className: "", html: `<div class="dot-pin ${cls}"></div>`, iconSize: [0, 0] });
-  return L.divIcon({ className: "", html: `<div class="pin ${cls}">${OS.pinLabel(l)}</div>`, iconSize: [0, 0] });
+const dotMode = () => !!map && map.getZoom() < 13;
+function pinHTML(l) {
+  const cls = `${l.kind === "project" ? "project" : l.kind === "rent" ? "rent" : ""} ${S.seen.has(l.id) && l.kind !== "project" ? "seen" : ""} ${S.saved.has(l.id) ? "saved" : ""} ${hlId === l.id ? "hl" : ""}`;
+  if (dotMode() && l.kind !== "project" && hlId !== l.id) return `<div class="dot-pin ${cls}"></div>`;
+  return `<div class="pin ${cls}">${OS.pinLabel(l)}</div>`;
 }
 function syncPins(fit) {
-  if (!map) return;
-  const vis = LIST.filter((l) => match(l, S.f, false));
-  const ids = new Set(vis.map((l) => l.id));
-  LIST.forEach((l) => { const m = markers[l.id]; if (ids.has(l.id)) { if (!map.hasLayer(m)) m.addTo(map); } else if (map.hasLayer(m)) map.removeLayer(m); });
-  if (fit && vis.length) { S.move = S.move; const b = L.latLngBounds(vis.map((l) => [l.lat, l.lon])); const was = S.move; S.move = false; if (JSON.stringify(S.f) === JSON.stringify(blank())) map.setView([19.05, 73.035], 12, { animate: false }); else map.fitBounds(b.pad(0.08), { animate: !RM, maxZoom: 14 }); setTimeout(() => { S.move = was; S.bounds = was ? map.getBounds() : null; renderList(); updateCount(); }, RM ? 0 : 400); }
+  if (!map || !pinsReady) return;
+  const vis = LIST.filter((l) => match(l, S.f, false)), ids = new Set(vis.map((l) => l.id));
+  LIST.forEach((l) => map.showPin(l.id, ids.has(l.id)));
+  if (fit && vis.length) {
+    const was = S.move; S.move = false;
+    if (JSON.stringify(S.f) === JSON.stringify(blank())) map.setView([19.05, 73.035], 12); else map.fit(vis.map((l) => [l.lat, l.lon]), { maxZoom: 15 });
+    setTimeout(() => { S.move = was; S.bounds = was ? map.bounds() : null; renderList(); updateCount(); }, 450);
+  }
   updateCount();
 }
 function updateCount() {
-  const c = $(".m-count"); if (!c || !map) return;
-  const all = LIST.filter((l) => match(l, S.f, false)), b = map.getBounds(), inView = all.filter((l) => b.contains([l.lat, l.lon])).length;
+  const c = $(".m-count"), b = map?.bounds(); if (!c || !b) return;
+  const all = LIST.filter((l) => match(l, S.f, false)), inView = all.filter((l) => b.contains([l.lat, l.lon])).length;
   c.textContent = `${F.n(inView)} of ${F.n(all.length)} homes in view`;
 }
 function setHL(id) {
-  const prev = hlId; hlId = id;
-  [prev, id].forEach((k) => { if (k && markers[k]) { markers[k].setIcon(pinIcon(OS.LID[k])); if (k === id) markers[k].setZIndexOffset(1000); else markers[k].setZIndexOffset(0); } });
+  const prev = hlId; hlId = id; if (!map) return;
+  [prev, id].forEach((k) => { if (k && OS.LID[k]) map.setPin(k, pinHTML(OS.LID[k]), k === id ? 1000 : 0); });
 }
 function showPop(l) {
   clearTimeout(popTimer); setHL(l.id);
-  const pt = map.latLngToContainerPoint([l.lat, l.lon]), W = $(".mapcol").clientWidth, H = $(".mapcol").clientHeight;
+  const pt = map.toPoint(l.lat, l.lon), W = $(".mapcol").clientWidth, H = $(".mapcol").clientHeight;
   const [bt, bc] = OS.badge(l);
   popEl.innerHTML = `<a href="#/home/${l.id}" class="pic" style="display:block">${pics(l)[0]}<span class="badge ${bc}">${esc(bt)}</span></a>${heart(l.id)}<div class="c-b"><div class="c-price"><b>${l.kind === "project" ? F.inr(l.price) + "+" : OS.priceLabel(l)}</b></div><div class="c-spec"><span><b>${l.bhk.join(", ") || "-"}</b> BHK</span><span><b>${F.n(l.carpet)}</b> sq ft</span></div><div class="c-addr">${esc(l.name)}, ${esc(l.nodeName)}</div><div class="c-act"><button class="btn sm ghost" data-connect="${l.id}">Connect</button><button class="btn sm pri" data-visit="${l.id}">Book a visit</button></div></div>`;
   popEl.hidden = false;
@@ -197,9 +197,13 @@ function showPop(l) {
 }
 function hidePopSoon() { clearTimeout(popTimer); popTimer = setTimeout(hidePop, 220); }
 function hidePop() { if (!popEl) return; popEl.hidden = true; $$(".card.hl").forEach((c) => c.classList.remove("hl")); if (hlId) setHL(null); }
+const MAPTYPES = [["map", "Map"], ["satellite", "Satellite"], ["terrain", "Terrain"]];
+const typeSeg = (cur, attr = "data-maptype") => `<div class="m-type" role="group" aria-label="Map type">${MAPTYPES.map(([k, l]) => `<button ${attr}="${k}" class="${cur === k ? "on" : ""}" aria-pressed="${cur === k}">${l}</button>`).join("")}</div>`;
+function renderEngine() { const e = $(".m-engine"); if (!e || !map) return; e.textContent = map.engine === "google" ? "Google Maps" : OS.mapkit.config.googleMapsKey ? "Free map (Google key failed)" : "Free map · add a Google key to switch"; e.dataset.engine = map.engine; }
 function mapUI() {
   return `<div class="map-ui"><div class="m-count">Loading map…</div>
     <div class="m-tools">${[["rail", "Rail", "#2b5fae"], ["metro", "Metro", "#0f9d76"], ["air", "Airport", "#6b7283"], ["nodes", "Nodes", "#0f172a"]].map(([k, l, c]) => `<button class="m-tool ${S.layers[k] ? "on" : ""}" data-layer="${k}"><i style="background:${c}"></i>${l}</button>`).join("")}</div>
+    <div class="m-left">${typeSeg(mapType)}<span class="m-engine"></span></div>
     <label class="m-move"><input type="checkbox" data-move ${S.move ? "checked" : ""}> Search as I move the map</label>
     <div class="m-legend"><span><i style="background:var(--accent)"></i>New project</span><span><i style="background:var(--ink)"></i>Resale</span><span><i style="background:#fff;box-shadow:0 0 0 1.5px var(--ink)"></i>Rent</span></div>
     <div class="m-zoom"><button data-zoom="1" aria-label="Zoom in">+</button><button data-zoom="-1" aria-label="Zoom out">−</button></div></div>`;
@@ -299,6 +303,7 @@ function hdpHTML(l) {
     <section class="sec"><h2>Getting around</h2><div class="two"><div class="travel">${DEST.map(([nm, a, b]) => { const d = km(l.lat, l.lon, a, b); return `<div><span>${nm}</span><b>${mins(d)} min · ${d.toFixed(1)} km</b></div>`; }).join("")}<span class="mute" style="font-size:12.5px">Car, off-peak, estimated</span></div>
       <div><div class="scores"><div class="score"><b>${walk}<small> /100</small></b><span>Walk score · ${walk > 70 ? "Very walkable" : walk > 50 ? "Somewhat walkable" : "Car-dependent"}</span></div><div class="score"><b>${transit}<small> /100</small></b><span>Transit · ${nearStn[0]} ${nearStn[1].toFixed(1)} km</span></div></div>
         <div class="near" style="margin-top:14px">${[["9", "Sunrise International School", "CBSE · Grades 1 to 12", 0.6], ["8", "Greenfield Public School", "SSC · Grades 1 to 10", 1.1], ["9", "Lifeline Multispeciality Hospital", "Hospital · 24×7", 1.4]].map(([r, nm, s, d]) => `<div><span class="rate">${r}</span><span>${nm}<small>${s}</small></span><span class="mute">${(d + (l.seed % 7) / 10).toFixed(1)} km</span></div>`).join("")}<span class="mute" style="font-size:12.5px;padding-top:6px">Sample places and ratings</span></div></div></div></section>
+    <section class="sec"><h2>On the map</h2><div class="hmap-wrap"><div id="hdpMap" class="hmap" aria-label="Map of ${esc(l.name)}"></div><div class="hmap-ui">${typeSeg("satellite", "data-hmaptype")}<button class="m-tool" data-act="streetview">Street View</button></div></div><p class="mute" style="font-size:12.5px;margin:8px 0 0">Pin shows the approximate location (sample). Satellite and Street View come from Google on the staging build.</p></section>
     <section class="sec"><h2>About ${esc(n.name)}</h2><p class="desc">${esc(n.blurb)}</p><div class="two" style="margin-top:14px"><div><b style="font-size:14px">Good for</b><div class="tags" style="margin-top:8px">${n.good.map((g) => `<span style="background:var(--ok-soft);color:var(--ok)">${esc(g)}</span>`).join("")}</div></div><div><b style="font-size:14px">Worth checking</b><div class="tags" style="margin-top:8px">${n.watch.map((g) => `<span style="background:var(--cut-soft);color:var(--cut)">${esc(g)}</span>`).join("")}</div></div></div><a class="link" href="#/market/${n.id}" style="display:inline-block;margin-top:14px">${esc(n.name)} housing market</a></section>
     ${sim.length ? `<section class="sec"><h2>Similar homes in ${esc(n.name)}</h2><div class="grid">${sim.map(card).join("")}</div></section>` : ""}
     ${near.length ? `<section class="sec"><h2>Nearby homes</h2><div class="grid">${near.map(card).join("")}</div></section>` : ""}
@@ -511,8 +516,18 @@ function route() {
   srp.hidden = true; srp.dataset.on = "0"; page.hidden = false; page.innerHTML = view(); window.scrollTo(0, 0);
   if ($("[data-calcroot]")) calcUpdate($("[data-calcroot]"));
 }
-function showSrp() { const srp = $("#srpView"), page = $("#pageView"); if (srp.hidden || srp.dataset.on !== "1") { srp.hidden = false; srp.dataset.on = "1"; page.hidden = true; page.innerHTML = ""; setTimeout(() => map?.invalidateSize(), 30); } }
+function showSrp() { const srp = $("#srpView"), page = $("#pageView"); if (srp.hidden || srp.dataset.on !== "1") { srp.hidden = false; srp.dataset.on = "1"; page.hidden = true; page.innerHTML = ""; setTimeout(() => map?.invalidate(), 30); } }
+let hmap = null;
+async function mountHdpMap(l) {
+  const el = $("#hdpMap"); if (!el) return;
+  hmap = await OS.mapkit.create(el, { center: [l.lat, l.lon], zoom: 16, minZoom: 11, maxZoom: 20, type: "satellite", gesture: "cooperative", fullscreen: true });
+  if (!el.isConnected) return;
+  hmap.pin("me", l.lat, l.lon, `<div class="pin ${l.kind === "project" ? "project" : ""} hl">${OS.pinLabel(l)}</div>`); hmap.showPin("me", true);
+  hmap.group("stn", STN.map(([n, a, b]) => ({ at: [a, b], html: `<div class="stn" title="${n} station"></div>` }))); hmap.toggle("stn", true);
+  hmap.group("air", [{ at: AIRPORT, html: `<div class="air">✈ NMIA airport</div>` }]); hmap.toggle("air", true);
+}
 function mountHdp(l) {
+  hmap = null; mountHdpMap(l);
   const h = $(".hdp"); calcUpdate(h);
   h.addEventListener("scroll", () => $(".hdp-top", h).classList.toggle("stuck", h.scrollTop > 300), { passive: true });
   h.addEventListener("input", (e) => { if (e.target.matches("[data-calc] input")) calcUpdate(h); });
@@ -524,7 +539,7 @@ function mountHdp(l) {
 /* ---------- events ---------- */
 document.addEventListener("click", (e) => {
   const t = e.target;
-  const sv = t.closest("[data-save]"); if (sv) { e.preventDefault(); e.stopPropagation(); const id = sv.dataset.save; S.saved.has(id) ? S.saved.delete(id) : S.saved.add(id); save(); $$(`[data-save="${id}"]`).forEach((b) => { b.classList.toggle("on", S.saved.has(id)); if (b.classList.contains("tbtn")) b.textContent = S.saved.has(id) ? "♥ Saved" : "♡ Save"; }); markers[id]?.setIcon(pinIcon(OS.LID[id])); return toast(S.saved.has(id) ? "Saved. We'll tell you if the price changes." : "Removed from saved homes"); }
+  const sv = t.closest("[data-save]"); if (sv) { e.preventDefault(); e.stopPropagation(); const id = sv.dataset.save; S.saved.has(id) ? S.saved.delete(id) : S.saved.add(id); save(); $$(`[data-save="${id}"]`).forEach((b) => { b.classList.toggle("on", S.saved.has(id)); if (b.classList.contains("tbtn")) b.textContent = S.saved.has(id) ? "♥ Saved" : "♡ Save"; }); map?.setPin(id, pinHTML(OS.LID[id])); return toast(S.saved.has(id) ? "Saved. We'll tell you if the price changes." : "Removed from saved homes"); }
   const cn = t.closest("[data-connect]"); if (cn) { e.preventDefault(); e.stopPropagation(); $$(".modal-scrim").forEach((m) => m.remove()); return connect(cn.dataset.connect); }
   const vi = t.closest("[data-visit]"); if (vi) { e.preventDefault(); e.stopPropagation(); $$(".modal-scrim").forEach((m) => m.remove()); return visit(vi.dataset.visit); }
   const sl = t.closest("[data-slide]"); if (sl) { e.preventDefault(); e.stopPropagation(); const s = sl.closest(".pic").querySelector(".slides"); s.scrollBy({ left: +sl.dataset.slide * s.clientWidth, behavior: RM ? "auto" : "smooth" }); return; }
@@ -546,14 +561,17 @@ document.addEventListener("click", (e) => {
   const rs = t.closest("[data-reset]"); if (rs) { const k = rs.dataset.reset; if (k === "price") { S.f.min = S.f.max = 0; } else if (k === "bhk") S.f.bhk = []; else if (k === "type") S.f.types = []; else { const m = S.f.mode; S.f = blank(); S.f.mode = m; } $$(".drop.on").forEach((x) => x.classList.remove("on")); return refresh(k === "all"); }
   const rm = t.closest("[data-rm]"); if (rm) { const [k, v] = rm.dataset.rm.split(":"); if (k === "node") S.f.nodes = S.f.nodes.filter((x) => x !== v); else if (k === "price") S.f.min = S.f.max = 0; else if (k === "bhk") S.f.bhk = S.f.bhk.filter((x) => x !== +v); else if (k === "type") S.f.types = S.f.types.filter((x) => x !== v); else if (k === "status") S.f.status = S.f.status.filter((x) => x !== v); else S.f[k] = k === "carpet" ? 0 : false; return refresh(k === "node"); }
   const pg = t.closest("[data-page]"); if (pg) { S.page = +pg.dataset.page; renderList(); $(".listcol").scrollIntoView({ behavior: RM ? "auto" : "smooth" }); return; }
-  const ly = t.closest("[data-layer]"); if (ly) { const k = ly.dataset.layer; S.layers[k] = !S.layers[k]; store.set("os-layers2", S.layers); ly.classList.toggle("on", S.layers[k]); S.layers[k] ? layerGroups[k].addTo(map) : map.removeLayer(layerGroups[k]); return; }
-  const zm = t.closest("[data-zoom]"); if (zm) return map.setZoom(map.getZoom() + +zm.dataset.zoom);
+  const ly = t.closest("[data-layer]"); if (ly) { const k = ly.dataset.layer; S.layers[k] = !S.layers[k]; store.set("os-layers2", S.layers); ly.classList.toggle("on", S.layers[k]); map?.toggle(k, S.layers[k]); return; }
+  const zm = t.closest("[data-zoom]"); if (zm) return map?.setZoom(map.getZoom() + +zm.dataset.zoom);
+  const mt = t.closest("[data-maptype]"); if (mt) { mapType = mt.dataset.maptype; store.set("os-maptype", mapType); map?.setType(mapType); $$("[data-maptype]").forEach((b) => { b.classList.toggle("on", b === mt); b.setAttribute("aria-pressed", b === mt); }); return; }
   const st = t.closest("[data-seotab]"); if (st) { seoTab = st.dataset.seotab; $(".seo").outerHTML = seoGraph(); return; }
   const ac = t.closest("[data-acgo]"); if (ac) { e.preventDefault(); const [k, v] = ac.dataset.acgo.split(":"); $(".ac")?.classList.remove("on"); if (k === "node") { go(`/homes/${v}`); } else if (k === "home") go(`/home/${v}`); return; }
   const act = t.closest("[data-act]")?.dataset.act;
   if (act === "save-search") { const ss = store.get("os-searches", []); ss.unshift({ f: S.f, at: Date.now() }); store.set("os-searches", ss.slice(0, 10)); return toast("Search saved. New matches will come to you on WhatsApp."); }
   if (act === "all-area") { syncPins(true); return; }
   if (act === "share") { (navigator.clipboard?.writeText(location.href) || Promise.reject()).then(() => toast("Link copied"), () => toast(location.href)); return; }
+  if (act === "streetview" && curHdp && hmap) { const l = OS.LID[curHdp]; hmap.streetView(l.lat, l.lon).then((r) => toast(r === "external" ? "Opened Street View in Google Maps" : r ? "Street View: drag to look around, Esc or the back arrow to return" : "No Street View imagery within 400 m of this home")); return; }
+  const hmt = t.closest("[data-hmaptype]"); if (hmt && hmap) { hmap.setType(hmt.dataset.hmaptype); $$("[data-hmaptype]").forEach((b) => b.classList.toggle("on", b === hmt)); return; }
   if (act === "hide") { toast("We won't show you this home again (mock)"); return; }
   if (act === "ics") return toast("Calendar invite downloaded (mock)");
   if (act === "pdf") return toast("The PDF report would download here (mock)");
@@ -567,7 +585,7 @@ document.addEventListener("change", (e) => {
   if (t.matches("[data-type]")) { const v = t.dataset.type; S.f.types = t.checked ? [...S.f.types, v] : S.f.types.filter((x) => x !== v); refreshKeep("type"); }
   if (t.matches("[data-verified]")) { S.f.verified = t.checked; refreshKeep("more"); }
   if (t.matches("[data-owner]")) { S.f.owner = t.checked; refreshKeep("more"); }
-  if (t.matches("[data-move]")) { S.move = t.checked; S.bounds = S.move ? map.getBounds() : null; renderList(); }
+  if (t.matches("[data-move]")) { S.move = t.checked; S.bounds = S.move ? map?.bounds() : null; renderList(); }
 });
 document.addEventListener("input", (e) => {
   if (!e.target.matches("[data-q] input")) return;
@@ -590,5 +608,6 @@ addEventListener("hashchange", route);
 
 /* ---------- boot ---------- */
 $("#srpView").innerHTML = srpShell(); $("#srpView").dataset.on = "1"; badge();
+addEventListener("os-map-authfail", async () => { if (!map || map.engine !== "google") return; map.destroy(); map = null; pinsReady = false; popEl?.remove(); await initMap(); toast("Google Maps key was refused, showing the free map"); });
 initMap(); route(); if (!location.hash.replace(/^#\/?/, "")) { renderList(); }
 })();

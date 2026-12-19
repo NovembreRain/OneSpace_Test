@@ -540,3 +540,22 @@ textarea.inp { height: auto; min-height: 66px; padding: 12px 14px; resize: verti
 }
 .mcta { display: none }
 @media (max-width: 960px) { .mcta { display: flex; gap: 10px; position: sticky; bottom: 0; z-index: 6; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); background: rgba(255,255,255,.97); border-top: 1px solid var(--line) } .mcta .btn { flex: 1 } }
+
+/* map engines: Google Advanced Markers anchor at bottom centre, Leaflet divIcons at the point */
+.gm-pin .pin { transform: none; margin-bottom: 6px }
+.gm-pin .pin.hl { transform: scale(1.18); transform-origin: 50% 100% }
+.gm-pin .dot-pin, .gm-pin.lbl > * { transform: translateY(50%) }
+.gm-pin .dot-pin.hl { transform: translateY(50%) scale(1.6) }
+.gm-pin.lbl .stn, .gm-pin.lbl .air, .gm-pin.lbl .node-lbl { transform: translateY(50%) }
+.m-left { position: absolute; left: 0; top: 44px; display: grid; gap: 6px; justify-items: start }
+.m-type { display: flex; padding: 3px; border-radius: 999px; background: #fff; box-shadow: 0 1px 4px rgba(15,23,42,.2) }
+.m-type button { height: 30px; padding: 0 12px; border-radius: 999px; font-size: 13px; font-weight: 650; color: var(--ink-2) }
+.m-type button.on { background: var(--ink); color: #fff }
+.m-engine { font-size: 11.5px; font-weight: 650; background: rgba(255,255,255,.92); border-radius: 999px; padding: 3px 10px; color: var(--mute) }
+.m-engine[data-engine=google] { color: var(--ok) }
+.m-engine:empty { display: none }
+.mapcol[data-engine=google] .m-zoom { bottom: 64px }
+.hmap-wrap { position: relative; border-radius: 16px; overflow: hidden; background: var(--paper-2) }
+.hmap { height: 380px; isolation: isolate }
+.hmap-ui { position: absolute; left: 12px; top: 12px; z-index: 500; display: flex; gap: 8px; flex-wrap: wrap }
+@media (max-width: 640px) { .m-left { top: 44px } .m-type button { padding: 0 9px } .hmap { height: 300px } }

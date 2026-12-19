@@ -3,3 +3,6 @@ node_modules
 .next-*
 *.tsbuildinfo
 next-env.d.ts
+
+# local secrets for the staging map
+public/map/js/config.local.js
