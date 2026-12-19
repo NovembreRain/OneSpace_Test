@@ -16,3 +16,4 @@
 .hub-foot{margin-top:40px;font-size:13px;color:#7d8392}
 @media (max-width:1100px){.hub-grid{grid-template-columns:1fr 1fr}}
 @media (max-width:640px){.hub-grid{grid-template-columns:1fr}.hub-main{min-height:280px}}
+.hub-grid>:last-child{grid-column:1/-1}
